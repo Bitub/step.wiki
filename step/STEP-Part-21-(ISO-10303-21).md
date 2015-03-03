@@ -245,8 +245,8 @@ The `file_name` contains human readable information about the exchange structure
 
 * **name**
 * **timestamp** 
-* author
-* organization
-* preprocessor version
-* originating system
-* authorization
+* **author **-  name and email adress of creator of exchange structure
+* **organization **- group / organization assosciated with author
+* **preprocessor version** - system used to create exchange structure (system product name & version)
+* **originating system** - the system from which the data originated
+* **authorization** - 
