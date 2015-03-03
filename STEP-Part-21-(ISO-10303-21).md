@@ -1,8 +1,149 @@
-# STEP Part 21 (ISO 10303-21) #
+# STEP Part 21 (ISO 10303-21)
 
-## Exchange Structure ##
+STEP is the specification of the exchange structure syntax and the specification defines the mapping from an EXPRESS schema onto this structure.
+
+## Scope
+The scope of the specification is to give an exchange format in a clear text encoding which let you map any EXPRESS schema onto the exchange structure syntax.
+
+## Norative references
+* ISO 8601:2000 for representation of dates and times
+* ISO/IEC 8859 for the latin alphabet
+* ISO 10303-11 EXPRESS language reference manual
+
+## Terms, Definitions and Abbreviations
+
+Defined in ISO 10303-11:
+* complex entity instance
+* data type
+* entity
+* partial complex entity instance
+* simple entity instance
+* token
+
+Defined through ISO 8859-1 G(02/00) - G(07/14):
+* basic alphabet
+
+Defined through ISO 10303-21:
+* clear text encoding:
+
+> The encoding of information, using a sequence of codes for characters in the basic alphabet.
+
+* control directive:
+
+> A sequence of characters in the basic alphabet.
+
+* keyword:
+
+> A special sequence of characters identifying an entity or a defined type in the exchange structure.
+
+* section:
+
+> A collection of data of the same functional category of information.
+
+* sequential file:
+
+> A file text that can only be accessed in a sequential manner.
+
+* token seperator:
+
+> A sequence of one or more 8-bit bytes that seperate any two tokens.
+
+## Exchange Structure Fundamental Concepts And Assumptions
+The exchange structure is a unambigous context-free grammar expressed in Wirth Syntax Notation (WSN).
+
+### Conformance
+There are two conformance level for the exchange structure.
+* syntactical conformance level
+* schema conformance level
+
+The syntactcal conformance level is defined in ISO 10303-21 itself and the schema conformance level is given if the entity representaion of the schema defined in the header section is given and the mapping requirements specified in ISO10303-21 is satisfied.
+
+## Formal Definition
+### Basic Alphabet Definition
+The characters G(02/00) to G(07/14) of the ISO 8859-1 specification form the basic alphabet.
+These are the 8-bit bytes with the decimal values 32 to 126. 
+
+G(x/y) means the character at position 16 * x + y.
+(TODO: add image of table)
+
+### Exchange Structure
 
 The exchange structure is a sequential file using clear text encoding and consist of at least two sections:
 * header section
 * one or more data sections
+
+The header section provides information about the exchange structure itself and the data section about the data to be transferred.
+
+The exchange structure is a stream of 8-bit bytes encoded as graphical representations of the basic alphabet. These characters are collected into tokens, which are seperated by token seperators. The exchange structure is a sequence of these tokens and token seperators.
+
+### Token Seperators
+The following are token seperators and appear between terminals and non-terminals.
+* space (the only whitespace character within basic alphabet)
+* print control directives
+* comments
+
+Any number of token seperators are possible, but they shall not appear in token. Exceptions are explicit print control directives within binaries and strings. Line feed and carriage return are permitted within the exchange structure as there not part of the basic alphabet. Line breaks are allowed everywhere in the exchange structure and also within tokens.
+
+Comments are encoded as `/* ... */` and can contain any number of characters of the basic alphabet. Comments can not be nested.
+
+## Tokens
+Tokens can be one of:
+* special tokens
+* keywords
+* simple data types
+
+### Special Tokens
+Special Tokens are:
+* ISO-10303-21; opens the exchange structure
+* END-ISO-10303-21; closes the exchange structure
+* HEADER; opens the header section
+* ENDSEC; closes the header ord data section
+* DATA opens the data section
+* $ values which are not provided
+* * values which can be derived
+* ; ( ) , / for punctuation
+
+### Keywords
+Keywords indicating an entity or a defined type. They consist of capital letters, digits, low lines and an optional explanation mark as first character. The explanation mark is for diferenciating user defined keywords from schema defined ones.
+
+    !USER_DEFINED_KEYWORD_NO_123
+
+    SCHMEMA_DEFINED_KEYWORD
+
+### Simple Data Types
+* Integer
+* Real
+* String
+* Entity Instance Name
+* Enumeration
+* Binary
+
+#### Integer
+An Integer is a sequence of one or more digits optionally preceeded by a sign (+ or -). It is expressed in base 10 and if the integer has no sign its meant to be positive. Also the integer can be zero filled from the right.
+
+    +12
+    -12
+    12
+    0012
+
+> INTEGER = [SIGN] DIGIT {DIGIT} .
+
+#### Real
+A Real has a decimal mantissa followed by an optional decimal exponent. The decimal mantissa consists of an optional sign plus one or more digits followed by a `.` preceeded by zero or more digits. The exponent consists of an capital letter `E` followed by an optional sign and one or more digits.
+
+    +0.0E0
+    -0.0E-0
+    1.5
+    -32.178E+02
+    0.25E8
+    0.E25
+    2.
+    5.0
+    
+> REAL = [SIGN] DIGIT {DIGIT} "." {DIGIT} [ "E" [SIGN] DIGIT {DIGIT} ] .
+
+#### String
+Strings are starting with `'` followed by zero or more 8-bit bytes and ending with `'`. The empty string is encoded as `''`. Inside a string an `'` is encoded as `\'` and a `\` as `\\`. The bytes inside a string are the characters of the basic alphabet.
+
+All other characters should be encoded using hexadecimal digits as described below.
 
