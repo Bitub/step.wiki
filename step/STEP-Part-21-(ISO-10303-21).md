@@ -243,10 +243,10 @@ If the implementation level is `'2:1'` (like in the IFC specification) or `'2:2'
 #### File Name
 The `file_name` contains human readable information about the exchange structure. The attributes are `name`, `time_stamp`, `author`, `organization`, `preprocessor_version`, `originating_system` and `authorization` in this order.
 
-* **name**
-* **timestamp** 
-* **author **-  name and email adress of creator of exchange structure
-* **organization **- group / organization assosciated with author
+* **name** - name of exchange structure instance
+* **timestamp** - date and timestamp when exchange structure was created
+* **author** -  name and email adress of creator of exchange structure
+* **organization** - group / organization assosciated with author
 * **preprocessor version** - system used to create exchange structure (system product name & version)
 * **originating system** - the system from which the data originated
-* **authorization** - 
+* **authorization** - name and email adress of person who authorized sending of exchanges structure
