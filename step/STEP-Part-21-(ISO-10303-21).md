@@ -1,3 +1,5 @@
+# DRAFT
+
 # STEP Part 21 (ISO 10303-21)
 STEP is the specification of the exchange structure syntax and the specification defines the mapping from an EXPRESS schema onto this structure.
 
@@ -186,12 +188,6 @@ Its encoded by the following steps:
 ## Structured Data Types
 A structured data type can only be a LIST containing a sequence of PARAMETERs seperated by comma `,` or being empty. The LIST begins with a left paranthesis `(` and ends with a right paranthesis `)` and can be nested. 
 
-The PARAMETERs could be:
-* simple type encoding
-* special token `$`
-* typed parameter **as instance of a SELECT type **
-* LIST for nested structures
-
     (1,2,8,3,4,2,5)
     ('HELLO','WORLD')
     ((1.1,1.3,1.5),(1.8,2.1,2.4))
@@ -206,3 +202,51 @@ The PARAMETERs could be:
 > UNTYPED_PARAMETER  = "$" | INTEGER | REAL | STRING | ENTITY_INSTANCE_NAME | ENUMERATION | BINARY | LIST .
 
 > OMITTED_PARAMETER = "*" .
+
+The PARAMETERs could be:
+* simple type encoding (integer, real, string, etc.)
+* special token `$`
+* typed parameter **as instance of a SELECT type **
+* LIST for nested structures
+
+## Header Section
+The header section must be in every exchange structure and holds information for the entire exchange structure. It begins with the special token `HEADER;` and ends with `ENDSEC;`.
+
+> HEADER_SECTION = "HEADER;" HEADER_ENTITY HEADER_ENTITY HEADER_ENTITY [HEADER_ENTITY_LIST] "ENDSEC;" .
+
+> HEADER_ENTITY_LIST = HEADER_ENTITY { HEADER_ENTITY } .
+
+### Header Section Entities
+The following header entities must be contained in the exchange structure once each and in the given order.
+* file_description
+* file_name
+* file_schema
+
+After these instances the following header entities may appear.
+* file_population
+* section_language
+* section_context
+
+In addition, user defined header section may be appended to the end. Each of the entity names of the header section maps to the KEYWORD of the HEADER_ENTITY production.
+
+> HEADER_ENTITY = KEYWORD "(" [ PARAMETER_LIST ] ")" ";" .
+
+### Header Section Schema
+#### File Description
+The `file_description` header entity describes the version of STEP used to transfer data. It has two attributes `description` (LIST) and `implementation_level` (STRING). The description contains information about the exchanged content. The implementaion level has the structure `v;cc` where v is the version number of STEP and cc is the encoding of the conformance class. The versions are `2` or `3`. The conformance class indicates if restrictions are made on the encoding of the exchange structure.
+
+If the implementation level is `'2:1'` (like in the IFC specification) or `'2:2'` the following restrictions are made:
+* There is only one data section and the data section is not followed by a parameter list
+* The header section do not contain the entities `file_population` `section_language` `section_context`
+* no short name encoding for EXPRESS ENUMERATIONs
+
+#### File Name
+The `file_name` contains human readable information about the exchange structure. The attributes are `name`, `time_stamp`, `author`, `organization`, `preprocessor_version`, `originating_system` and `authorization` in this order.
+
+* **name**
+* **timestamp** 
+* author
+* organization
+* preprocessor version
+* originating system
+* authorization
