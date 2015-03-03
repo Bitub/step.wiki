@@ -1,7 +1,4 @@
 # STEP Part 21 (ISO 10303-21)
-
-[[_TOC_]]
-
 STEP is the specification of the exchange structure syntax and the specification defines the mapping from an EXPRESS schema onto this structure.
 
 ## Scope
@@ -149,3 +146,38 @@ Strings are starting with `'` followed by zero or more 8-bit bytes and ending wi
 
 All other characters should be encoded using hexadecimal digits as described below.
 
+Will follow...
+
+#### Entity Instance Name
+An entity instance name consists of an number sign `#` followed by an unsigned integer, which itself consists of one ore more digits. One of these digits must be non zero and leading zeros are irrelevant.
+
+    #12
+    #023
+
+> ENTITY_INSTANCE_NAME = "#" DIGIT {DIGIT} .
+
+#### Enumeration
+An enumaration consist of digits and capital letters, starting with a captial letter. The enumartion is enclosed by full stops `.`.
+
+    .STEEL.
+
+> ENUMERATION = "." UPPER { UPPER | DIGIT } "." .
+
+#### Binary
+A binary is a sequence of `0`s and `1`s delimited by quotation marks `"`. The encoding of the binary consists of `k / 4 + 1` hexadecimal digits. The first digit is `n` followed by the hexadecimal digits representing the binary. 
+
+Its encoded by the following steps:
+1. `p` = the number of counted bits 
+2. determine `n` as between and including 0 and 3 so that `k = p + n` is a multiple of four
+3. left fill the binary with `n` zeros
+4. devide into groups of 4 bits
+5. precede the sequence with a 4-bit representation of `n`
+6.1. if decimal of 4-bit group is 9 or less, add 48 to decimal and create 8-bit byte
+6.2. if decimal of 4-bit group is greater 9, add 55 to decimal and cretae 8-bit byte
+
+    "0" is null or empty
+    "30" is 0
+    "31" is 1
+    "23B" is 111011
+    "092A" is 100100101010
+ 
