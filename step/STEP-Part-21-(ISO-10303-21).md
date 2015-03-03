@@ -6,7 +6,7 @@ STEP is the specification of the exchange structure syntax and the specification
 ## Scope
 The scope of the specification is to give an exchange format in a clear text encoding which let you map any EXPRESS schema onto the exchange structure syntax.
 
-## Norative references
+## Normative References
 * ISO 8601:2000 for representation of dates and times
 * ISO/IEC 8859 for the latin alphabet
 * ISO 10303-11 EXPRESS language reference manual
