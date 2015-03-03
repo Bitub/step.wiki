@@ -1,5 +1,7 @@
 # STEP Part 21 (ISO 10303-21)
 
+[[_TOC_]]
+
 STEP is the specification of the exchange structure syntax and the specification defines the mapping from an EXPRESS schema onto this structure.
 
 ## Scope
