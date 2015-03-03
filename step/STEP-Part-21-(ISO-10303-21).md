@@ -166,6 +166,14 @@ An enumaration consist of digits and capital letters, starting with a captial le
 #### Binary
 A binary is a sequence of `0`s and `1`s delimited by quotation marks `"`. The encoding of the binary consists of `k / 4 + 1` hexadecimal digits. The first digit is `n` followed by the hexadecimal digits representing the binary. 
 
+     "0" is null or empty
+     "30" is 0
+     "31" is 1
+     "23B" is 111011
+     "092A" is 100100101010
+
+> BINARY = """ ("0"|"1"|"2"|"3"|) {HEX} """ .
+
 Its encoded by the following steps:
 
 1. `p` = the number of counted bits 
@@ -175,9 +183,26 @@ Its encoded by the following steps:
 5. Precede the sequence with a 4-bit representation of `n`
 6. If decimal of 4-bit group is 9 or less, add 48 to decimal else if greater 9 add 55 to decimal and create 8-bit byte
 
-     "0" is null or empty
-     "30" is 0
-     "31" is 1
-     "23B" is 111011
-     "092A" is 100100101010
- 
+## Structured Data Types
+A structured data type can only be a LIST containing a sequence of PARAMETERs seperated by comma `,` or being empty. The LIST begins with a left paranthesis `(` and ends with a right paranthesis `)` and can be nested. 
+
+The PARAMETERs could be:
+* simple type encoding
+* special token `$`
+* typed parameter **as instance of a SELECT type **
+* LIST for nested structures
+
+    (1,2,8,3,4,2,5)
+    ('HELLO','WORLD')
+    ((1.1,1.3,1.5),(1.8,2.1,2.4))
+    ((1.1,1.3,1.5)())
+
+> LIST = "(" [ PARAMETER  { "," PARAMETER } ] ")" .
+
+> PARAMETER = TYPED_PARAMETER | UNTYPED_PARAMETER | OMITTED_PARAMETER .
+
+> TYPED_PARAMETER = KEYWORD "(" PARAMETER ")" .
+
+> UNTYPED_PARAMETER  = "$" | INTEGER | REAL | STRING | ENTITY_INSTANCE_NAME | ENUMERATION | BINARY | LIST .
+
+> OMITTED_PARAMETER = "*" .
