@@ -167,17 +167,17 @@ An enumaration consist of digits and capital letters, starting with a captial le
 A binary is a sequence of `0`s and `1`s delimited by quotation marks `"`. The encoding of the binary consists of `k / 4 + 1` hexadecimal digits. The first digit is `n` followed by the hexadecimal digits representing the binary. 
 
 Its encoded by the following steps:
-1. `p` = the number of counted bits 
-2. determine `n` as between and including 0 and 3 so that `k = p + n` is a multiple of four
-3. left fill the binary with `n` zeros
-4. devide into groups of 4 bits
-5. precede the sequence with a 4-bit representation of `n`
-6.1. if decimal of 4-bit group is 9 or less, add 48 to decimal and create 8-bit byte
-6.2. if decimal of 4-bit group is greater 9, add 55 to decimal and cretae 8-bit byte
 
-    "0" is null or empty
-    "30" is 0
-    "31" is 1
-    "23B" is 111011
-    "092A" is 100100101010
+1. `p` = the number of counted bits 
+2.  Determine `n` as between and including 0 and 3 so that `k = p + n` is a multiple of four
+3. Left fill the binary with `n` zeros
+4. Devide into groups of 4 bits
+5. Precede the sequence with a 4-bit representation of `n`
+6. If decimal of 4-bit group is 9 or less, add 48 to decimal else if greater 9 add 55 to decimal and create 8-bit byte
+
+     "0" is null or empty
+     "30" is 0
+     "31" is 1
+     "23B" is 111011
+     "092A" is 100100101010
  
