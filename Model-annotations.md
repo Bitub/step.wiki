@@ -7,6 +7,7 @@ This should be a complete list of all annotations, their functionality combined 
 * @Ecore 
 * @Import
 * @GenModel
+
 ### Model specific annotations
 * @XpressModel - This is an informative annotation wich holds all kinds of information about the model structure and typing and also about decisions made by the XcoreGenerator.
 * @P21 - This is a marker annotation for the parser. Attributes or references marked with these annotations are part of the exchange file. This is needed to ensure the correct mapping of exchange information in .p21 files to model entity classes.
