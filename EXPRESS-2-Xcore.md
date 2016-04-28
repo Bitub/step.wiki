@@ -10,22 +10,108 @@
 
 EXPRESS is a standardized language (ISO 10303-11) which is used to model product data. It has an object flavour rather than a strict OO character. This means, that it supports the meaning of types and inheritance but does not follow strictly the meaning of type safety or a model-driven approach.
 
-Actually, an EXPRESS schema is produced by a mixture of a model-driven process during design phase and an individual reasoning process during life-time. This fact sets up a challenge for any programmer of OO languages.
+Actually, an EXPRESS scheme is a mixture of a model-driven workflow during design phase and an individual reasoning process during life-time. This fact sets up a challenge for any programmer of OO languages.
 Up to now, there are different approaches to provide OO APIs.
+
+ - JSDAI 
+ - BIM server
+ - 
 
 ## Principle transformation 
 
+The structural part of EXPRESS distinguishes to basic named concepts called ENTITY and TYPE. The only distinction between TYPE and ENTITY is caused by additional properties and the ability of inheritance.
+
 In principle each ENTITY corresponds to a class definition. Abstract entities are mapped to abstract classes. Sub classes are always disjoint (i.e. ONE OF). 
 
-Each TYPE represents a datatype. The only distinction between TYPE and ENTITY in EXPRESS is based on additional properties and the ability of inheritance. So a TYPE might be an alias for a builtin datatype (i.e. REAL). In principle the M2M method recognizes pure aliases and will replace a TYPE reference by its transitive referenced basic datatype. Special types are SELECT and any type of aggregation (ARRAY, LIST, SET and BAG).
+Each TYPE represents a datatype. A TYPE might be an alias for a builtin datatype (i.e. REAL) or an entity. In principle the M2M method recognizes pure aliases and will replace a TYPE reference by its transitive referenced basic datatype. Special types are SELECT and any type of aggregation (ARRAY, LIST, SET and BAG).
 
-A SELECT is always generated a class by flatting all its transitive referenced concepts. The approach of aggregations depends on whether it is a builtin datatype or a reference datatype. 
+## TYPE transformations
+
+### Enumeration types
+
+Enumerations are mapped to enums in Xcore by numbering literals starting with 0.
+```
+TYPE A = ENUMERATION OF (
+ Literal1, Literal2
+);
+END_TYPE;
+```
+becomes
+```
+enum A {
+ Literal1 = 0, Literal2 = 1
+}
+```
+
+### Aggregation types
+
+First, there are four kinds of aggregation namely `ARRAY`, `LIST`, `SET` and `BAG`. Since all aggregations are mapped to lists in Ecore, only the properties of order and uniqueness control which insertion behaviour is implemented.
+
+| EXPRESS        | Xcore                 |
+|----------------|-----------------------|
+| `A = ARRAY[0:?]` | `A[*]`                  |
+| `A = LIST[0:?]`  | `A[*]`                  |
+| `A = SET[0:?]`   | `unordered unique A[*]` |
+| `A = BAG[0:?]`   | `unordered A[*]`        |
+
+Multiple cardinalities always map to an unbound upper range. Aggregation with 0 or 1 reference map to single reference types without aggregation.
+
+### Select alternative types
+
+There are two different kinds of alternative branching types called SELECT. First forms up up an alternative which is aggregated into a single reference which is further called a _referenced select type_. The other opportunity is denoted as _inverse relational select_ where a select acts as a branch of back references. As a result the relation becomes non-unique on the declaring side of inverse.
+
+- __Referenced selects__ are mapped to special additional classes which are comprised of an attribute to identify the current type of value and a bundle of unique types.
+
+```
+TYPE SimpleDoubleA = REAL;
+END_TYPE;
+
+TYPE SimpleDoubleB = REAL;
+END_TYPE;
+
+ENTITY Person;
+END_ENTITY;
+
+TYPE DoubleOrPersonSelect = SELECT (
+  SimpleDoubleA, SimpleDoubleB, Person 
+);
+END_TYPE;
+```
+becomes 
+```java
+enum EnumDoubleOrPersonSelect {
+ SIMPLEDOUBLEA=0, SIMPLEDOUBLEB=1, PERSON=2
+}
+
+class Person {
+}
+
+class DoubleOrPersonSelect {
+
+ EnumDoubleOrPersonSelect select
+
+ double doubleValue
+ refers Person person
+
+ // ... additional operations
+}
+```
+
+- __Inverse relational selects__ are mapped to a inheritance driven class graph where additional classes serve as delegates between both inverse bundled entities. Since non-unique relations cannot be embedded into Xcore directly, this normalization behaviour is needed. The pattern is denoted as __relational delegation__ (see below).
+
+### Alias types
+
+Alias types simply rename an existing concept (i.e. REAL). These aliased types are resolved to their base type. This behaviour will be optional in future.
 
 ## Specific transformation rules
+
+### Aggregation type mapping
 
 ### Nested aggregations
 
 ### Inverse delegation rules
+
+Relational properties of a pair of entities 
 
 ## Limitations
 
