@@ -1,3 +1,5 @@
+# About STEP2Model project 
+
 The basic intention of this project is to provides a model driven approach to STEP and EXPRESS.
 
 The STandard for the Exchange of Product model (STEP) data is standardized as [ISO 10303](https://en.wikipedia.org/wiki/ISO_10303). Its application protocols serve as a central description of the data exchange within the processes of product model lifecycle. The basis of STEP is a modeling language called EXPRESS which already has formal grammar (Wirth syntax notation). 
