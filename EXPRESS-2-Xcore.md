@@ -25,11 +25,48 @@ In principle each ENTITY corresponds to a class definition. Abstract entities ar
 
 Each TYPE represents a datatype. A TYPE might be an alias for a builtin datatype (i.e. REAL) or an entity. In principle the M2M method recognizes pure aliases and will replace a TYPE reference by its transitive referenced basic datatype. Special types are SELECT and any type of aggregation (ARRAY, LIST, SET and BAG).
 
+## General Transformation
+
+### Schema
+The schema creates a container for all entities and types. This is to declare a containment for individual in the schema.
+```
+SCHEMA IFC4;
+...
+ENTITY IfcWall ... END_ENTITY;
+...
+END_SCHEMA;
+```
+becomes
+```
+@XpressModel(kind="new", pattern="container")
+class IFC4 {
+ ...
+ contains IfcWall[] ifcWall
+ ...
+}
+```
 ## TYPE transformations
+
+### Simple data types
+Simple data types in EXPRESS are NUMBER, REAL, INTEGER, LOGICAL, BOOLEAN, STRING and BINARY.
+These are transformed to the build-in Java primitives, except for LOGICAL and BINARY.
+
+| EXPRESS        | Xcore                 |
+|----------------|-----------------------|
+| `NUMBER`       | `Double`              |
+| `REAL`         | `Double`              |
+| `INTEGER`      | `Integer`             |
+| `LOGICAL`      | `enum Logical {`      |
+|	         | `TRUE = 0, FALSE = 1, UNKNOWN = 2 `|
+|                | `}`                    |
+| `BOOLEAN`      | `Boolean`             |
+| `STRING `      | `String`              |
+| `BINARY`       | `type Binary wraps java.util.BitSet` |
 
 ### Enumeration types
 
 Enumerations are mapped to enums in Xcore by numbering literals starting with 0.
+The first literal in the list is always the default one in EMF.
 ```
 TYPE A = ENUMERATION OF (
  Literal1, Literal2
@@ -102,6 +139,8 @@ class DoubleOrPersonSelect {
 ### Alias types
 
 Alias types simply rename an existing concept (i.e. REAL). These aliased types are resolved to their base type. This behaviour will be optional in future.
+
+
 
 ## Specific transformation rules
 
