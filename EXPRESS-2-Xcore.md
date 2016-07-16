@@ -148,7 +148,7 @@ ENTITY IfcQuantityArea
 END_ENTITY;
 ```
 becomes
-```
+```java
 class IfcQuantityArea {
   @P21 double areaValue
 }
