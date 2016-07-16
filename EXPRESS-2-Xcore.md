@@ -56,12 +56,11 @@ These are transformed to the build-in Java primitives, except for LOGICAL and BI
 | `NUMBER`       | `Double`              |
 | `REAL`         | `Double`              |
 | `INTEGER`      | `Integer`             |
-| `LOGICAL`      | `enum Logical {`      |
-|	         | `TRUE = 0, FALSE = 1, UNKNOWN = 2 `|
-|                | `}`                    |
+| `LOGICAL`      | `enum Logical { TRUE = 0, FALSE = 1, UNKNOWN = 2 }` |
 | `BOOLEAN`      | `Boolean`             |
 | `STRING `      | `String`              |
 | `BINARY`       | `type Binary wraps java.util.BitSet` |
+
 
 ### Enumeration types
 
@@ -136,11 +135,24 @@ class DoubleOrPersonSelect {
 
 - __Inverse relational selects__ are mapped to a inheritance driven class graph where additional classes serve as delegates between both inverse bundled entities. Since non-unique relations cannot be embedded into Xcore directly, this normalization behaviour is needed. The pattern is denoted as __relational delegation__ (see below).
 
-### Alias types
+### Alias types (Defined named types)
 
 Alias types simply rename an existing concept (i.e. REAL). These aliased types are resolved to their base type. This behaviour will be optional in future.
 
+```
+TYPE IfcAreaMeasure = REAL;
+END_TYPE;
 
+ENTITY IfcQuantityArea
+ AreaValue : IfcAreaMeasure;
+END_ENTITY;
+```
+becomes
+```
+class IfcQuantityArea {
+  @P21 double areaValue
+}
+```
 
 ## Specific transformation rules
 
