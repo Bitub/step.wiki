@@ -37,12 +37,12 @@ ENTITY IfcWall ... END_ENTITY;
 END_SCHEMA;
 ```
 becomes
-```
+```java
 @XpressModel(kind="new", pattern="container")
 class IFC4 {
- ...
+ // ...
  contains IfcWall[] ifcWall
- ...
+ // ...
 }
 ```
 ## TYPE transformations
@@ -105,7 +105,7 @@ TYPE A = ENUMERATION OF (
 END_TYPE;
 ```
 becomes
-```
+```java
 enum A {
  Literal1 = 0, Literal2 = 1
 }
@@ -168,7 +168,7 @@ ENTITY Female SUBTYPE OF (Person);
 END_ENTITY;
 ```
 becomes
-```
+```java
 class Person {
 }
 
@@ -183,7 +183,33 @@ class Female extends Person {
 ### Aggregation type mapping
 
 ### Nested aggregations
+EXPRESS has the possbility to define nested lists / multi-dimensional arrays. To support this in Xcore we need to introduce wrapper classes for the contained lists. An aggregration aggregates a class with another aggregration. :)
 
+```
+sectors : ARRAY [ 1 : 10 ] OF -- first dimension
+ARRAY [ 11 : 14 ] OF -- second dimension
+Something;
+
+complex_list : LIST[0:10] OF UNIQUE ARRAY[1:10] OF INTEGER;
+```
+becomes
+```java
+class XYZ {
+  @XpressModel(pattern="delegate") @P21 contains SomethingInList [] sectors
+
+  @XpressModel(pattern="delegate") @P21 contains IntInList[] complex_list 
+}
+
+@XpressModel(kind="new", pattern="nested")
+class SomethingInList {
+  refers Something[] aList
+}
+
+@XpressModel(kind="new", pattern="nested")
+class IntInList {
+  int[] aList
+}
+```
 ### Inverse delegation rules
 
 Relational properties of a pair of entities 
