@@ -252,6 +252,7 @@ Version 0.2
 During the process of transformation the generator creates annotations to mark decisions made by the procedure. Since not all features of EXPRESS can be handled by an OO language like Java, additional information are needed to support the P21 reading and writing process. Only explicit attributes are exchanged through P21 files and the appear in the order of their declaration inside of the entity. The @P21 annotation marks attributes which are exchanged to garranty the correct mapping.
 
 The namespace of *XpressModel*-annotations is `http://www.bitub.de/express/XpressModel`.
+
 The namespace of *P21*-annotations is `http://www.bitub.de/express/P21`.
 
 ### Properties
