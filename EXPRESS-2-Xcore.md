@@ -319,7 +319,9 @@ ENTITY IfcRelContainedInSpatialStructure
 	RelatingStructure : IfcSpatialElement;
 END_ENTITY;
 ```
+
 becomes
+
 ```java
 
 @XpressModel(name="IfcAnnotation",kind="generated") 
@@ -331,10 +333,7 @@ class IfcAnnotation extends IfcProduct {
 
 @XpressModel(name="IfcGrid",kind="generated") 
 class IfcGrid extends IfcProduct {
-  @P21 refers IfcGridAxis[] uAxes opposite partOfU
-  @P21 refers IfcGridAxis[] vAxes opposite partOfV
-  @P21 refers IfcGridAxis[] wAxes opposite partOfW
-  @P21 IfcGridTypeEnum predefinedType
+  // ...
   @XpressModel(pattern="delegate") 
   contains unordered unique DelegateIfcGridIfcRelContainedInSpatialStructure[] containedInStructure opposite relatedElements
   
@@ -344,7 +343,7 @@ class IfcGrid extends IfcProduct {
 class IfcRelContainedInSpatialStructure extends IfcRelConnects {
   @XpressModel(pattern="delegate") 
   @P21 refers unordered unique DelegateIfcRelContainedInSpatialStructureIfcProduct[] relatedElements opposite ifcRelContainedInSpatialStructure
-  @P21 refers IfcSpatialElement relatingStructure opposite containsElements  
+  // ...
 }
 
 @XpressModel(kind="new", pattern="delegate")
