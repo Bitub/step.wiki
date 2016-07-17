@@ -347,7 +347,6 @@ class IfcRelContainedInSpatialStructure extends IfcRelConnects {
 }
 
 @XpressModel(kind="new", pattern="delegate")
-@GenModel(documentation="Delegation select of IfcProduct")
 interface DelegateIfcRelContainedInSpatialStructureIfcProduct {						
 	// Inverse super type
 	op IfcProduct getRelatedElements()
@@ -355,14 +354,12 @@ interface DelegateIfcRelContainedInSpatialStructureIfcProduct {
 	refers IfcRelContainedInSpatialStructure ifcRelContainedInSpatialStructure opposite relatedElements
 }
 
-@GenModel(documentation="Inverse delegation helper between IfcAnnotation and IfcRelContainedInSpatialStructure")
 @XpressModel(kind="new", pattern="delegate")
 class DelegateIfcAnnotationIfcRelContainedInSpatialStructure extends DelegateIfcRelContainedInSpatialStructureIfcProduct {
 	// Containment on declaring side of IfcAnnotation
 	container IfcAnnotation relatedElements opposite containedInStructure	
 }
 
-@GenModel(documentation="Inverse delegation helper between IfcGrid and IfcRelContainedInSpatialStructure")
 @XpressModel(kind="new", pattern="delegate")
 class DelegateIfcGridIfcRelContainedInSpatialStructure extends DelegateIfcRelContainedInSpatialStructureIfcProduct {
 	// Containment on declaring side of IfcGrid
