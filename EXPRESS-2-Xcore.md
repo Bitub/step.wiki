@@ -155,15 +155,27 @@ class DoubleOrPersonSelect {
 - __Inverse relational selects__ are mapped to a inheritance driven class graph where additional classes serve as delegates between both inverse bundled entities. Since non-unique relations cannot be embedded into Xcore directly, this normalization behaviour is needed. The pattern is denoted as __relational delegation__ (see below).
 
 ### Entity types
-An entity concept of EXPRESS is mapped to a class in Xcore. 
+An entity concept of EXPRESS is mapped to a class in Xcore. Abstract entities are mapped to abstract classes. Inheritance is mapped directly to Xcore. Multiple inheritance is and will be not  supported.
 
 ```
 ENTITY Person;
+END_ENTITY;
+
+ENTITY Male SUBTYPE OF (Person);
+END_ENTITY;
+
+ENTITY Female SUBTYPE OF (Person);
 END_ENTITY;
 ```
 becomes
 ```
 class Person {
+}
+
+class Male extends Person {
+}
+
+class Female extends Person {
 }
 ```
 ## Specific transformation rules
