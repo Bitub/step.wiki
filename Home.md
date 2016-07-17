@@ -11,7 +11,7 @@ The [Industry Foundation Classes (IFC)](https://en.wikipedia.org/wiki/Industry_F
 - Interested in specialities of STEP? Read [[Summary STEP (ISO 10303-21)|STEP Part 21 (ISO 10303 21)]]
 - Interested in how far EXPRESS is integrated?
 - Interested in how the project uses [[EXPRESS to generate Xcore|EXPRESS-2-Xcore]]?
-- Interested in how the project reads P21 files to create model instances?
+- Interested in how the project reads [[P21 files to create model instances|P21FileReader]]?
 
 ## What is the future plan?
 
