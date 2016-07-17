@@ -293,6 +293,9 @@ class IfcBSplineSurfaceWithKnots extends IfcBSplineSurface {
 }
 ```
 ---
+### Inverse relation with inheritance involved
+IfcAnnotation, IfcGrid and IfcElement (not shown here) declare an inverse relation _ContainedInStructure_ to the attribute  _RelatedElements_ of the objectified relation _IfcRelContainedInSpatialStructure_. This attribute itself declares the type of the attribute to be IfcProject the suppertype of IfcAnnotation, IfcGrid and IfcElement. The inverse relation opens a triangle of involved entities through the inheritance graph. This can not be reflected in Xcore directly and need helper classes to resolve the inverse relations correctly.
+
 ```
 ENTITY IfcAnnotation
  SUBTYPE OF (IfcProduct);
