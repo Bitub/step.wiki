@@ -155,10 +155,20 @@ class DoubleOrPersonSelect {
 - __Inverse relational selects__ are mapped to a inheritance driven class graph where additional classes serve as delegates between both inverse bundled entities. Since non-unique relations cannot be embedded into Xcore directly, this normalization behaviour is needed. The pattern is denoted as __relational delegation__ (see below).
 
 ### Entity types
-An entity concept of EXPRESS is mapped to a class in Xcore. Abstract entities are mapped to abstract classes. Inheritance is mapped directly to Xcore. Multiple inheritance is and will be not  supported.
+An entity concept of EXPRESS is mapped to a class in Xcore. Abstract entities are mapped to abstract classes. Inheritance is mapped directly to Xcore. Multiple inheritance is and will be not  supported. There are 3 types of attributes, explicit, derived and inverse attributes.  Derived attributes are currently not handled. Inverse relations are handled by the opposite mechanism of Xcore.
 
 ```
+ENTITY Organization;
+  ThePerson : Person;
+END_ENTITY;
+
 ENTITY Person;
+  GivenName : STRING;
+  FamilyName : STRING;
+INVERSE
+  EngagedIn : Organization FOR ThePerson;
+DERIVE
+  FullName : STRING := GivenName + ' ' + FamilyName;
 END_ENTITY;
 
 ENTITY Male SUBTYPE OF (Person);
@@ -169,7 +179,15 @@ END_ENTITY;
 ```
 becomes
 ```java
+class Organization{
+  @P21 refers Person thePerson opposite engagedIn
+}
+
 class Person {
+  String givenName
+  String familyName
+
+  refers Organization engagedIn opposite thePerson
 }
 
 class Male extends Person {
@@ -195,9 +213,14 @@ complex_list : LIST[0:10] OF UNIQUE ARRAY[1:10] OF INTEGER;
 becomes
 ```java
 class XYZ {
-  @XpressModel(pattern="delegate") @P21 contains SomethingInList [] sectors
 
-  @XpressModel(pattern="delegate") @P21 contains IntInList[] complex_list 
+  @XpressModel(pattern="delegate") 
+  @P21 
+  contains SomethingInList [] sectors
+
+  @XpressModel(pattern="delegate") 
+  @P21 
+  contains IntInList[] complex_list 
 }
 
 @XpressModel(kind="new", pattern="nested")
@@ -226,9 +249,10 @@ Version 0.2
 
 ## Xpress-Annotations
 
-During the process of transformation the generator creates annotations to mark decisions made by the procedure. Since not all features of EXPRESS can be handled by an OO language like Java, additional information are needed to support the P21 reading and writing process. 
+During the process of transformation the generator creates annotations to mark decisions made by the procedure. Since not all features of EXPRESS can be handled by an OO language like Java, additional information are needed to support the P21 reading and writing process. Only explicit attributes are exchanged through P21 files and the appear in the order of their declaration inside of the entity. The @P21 annotation marks attributes which are exchanged to garranty the correct mapping.
 
 The namespace of *XpressModel*-annotations is `http://www.bitub.de/express/XpressModel`.
+The namespace of *P21*-annotations is `http://www.bitub.de/express/P21`.
 
 ### Properties
 
