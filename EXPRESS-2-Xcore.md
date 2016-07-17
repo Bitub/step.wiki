@@ -27,6 +27,8 @@ Each TYPE represents a datatype. A TYPE might be an alias for a builtin datatype
 
 ## General Transformation
 
+### Naming Conventions
+
 ### Schema
 The schema creates a container for all entities and types. This is to declare a containment for individual in the schema.
 ```
