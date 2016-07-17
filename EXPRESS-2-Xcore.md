@@ -235,8 +235,147 @@ class IntInList {
 ```
 ### Inverse delegation rules
 
-Relational properties of a pair of entities 
+Relational properties of a pair of entities
 
+## Complex IFC4 examples
+
+```
+ENTITY IfcBSplineSurface
+ ABSTRACT SUPERTYPE OF (ONEOF(IfcBSplineSurfaceWithKnots))
+ SUBTYPE OF (IfcBoundedSurface);
+	UDegree : IfcInteger;
+	VDegree : IfcInteger;
+	ControlPointsList : LIST [2:?] OF LIST [2:?] OF IfcCartesianPoint;
+	SurfaceForm : IfcBSplineSurfaceForm;
+	UClosed : IfcLogical;
+	VClosed : IfcLogical;
+	SelfIntersect : IfcLogical;
+ DERIVE
+	UUpper : IfcInteger := SIZEOF(ControlPointsList) - 1;
+	VUpper : IfcInteger := SIZEOF(ControlPointsList[1]) - 1;
+	ControlPoints : ARRAY [0:UUpper] OF ARRAY [0:VUpper] OF IfcCartesianPoint := IfcMakeArrayOfArray(ControlPointsList,
+0,UUpper,0,VUpper);
+END_ENTITY;
+
+ENTITY IfcBSplineSurfaceWithKnots
+ SUPERTYPE OF (ONEOF(IfcRationalBSplineSurfaceWithKnots))
+ SUBTYPE OF (IfcBSplineSurface);
+	UMultiplicities : LIST [2:?] OF IfcInteger;
+	VMultiplicities : LIST [2:?] OF IfcInteger;
+	UKnots : LIST [2:?] OF IfcParameterValue;
+	VKnots : LIST [2:?] OF IfcParameterValue;
+	KnotSpec : IfcKnotType;
+ DERIVE
+	KnotVUpper : IfcInteger := SIZEOF(VKnots);
+	KnotUUpper : IfcInteger := SIZEOF(UKnots);
+END_ENTITY;
+```
+becomes
+```
+@XpressModel(name="IfcBSplineSurface",kind="generated") 
+abstract class IfcBSplineSurface extends IfcBoundedSurface {
+  @P21 int uDegree  
+  @P21 int vDegree  
+  @XpressModel(pattern="delegate") @P21 contains IfcCartesianPointInList[] controlPointsList  
+  @P21 IfcBSplineSurfaceForm surfaceForm  
+  @P21 Logical uClosed
+  @P21 Logical vClosed
+  @P21 Logical selfIntersect
+}
+
+@XpressModel(name="IfcBSplineSurfaceWithKnots",kind="generated") 
+class IfcBSplineSurfaceWithKnots extends IfcBSplineSurface {
+  @P21 int[] uMultiplicities  
+  @P21 int[] vMultiplicities  
+  @P21 double[] uKnots 
+  @P21 double[] vKnots  
+  @P21 IfcKnotType knotSpec
+}
+```
+
+
+```
+ENTITY IfcProduct
+ ABSTRACT SUPERTYPE OF (ONEOF
+    (IfcAnnotation
+    ,IfcElement
+    ,IfcGrid
+    ,IfcPort
+    ,IfcProxy
+    ,IfcSpatialElement
+    ,IfcStructuralActivity
+    ,IfcStructuralItem))
+ SUBTYPE OF (IfcObject);
+	ObjectPlacement : OPTIONAL IfcObjectPlacement;
+	Representation : OPTIONAL IfcProductRepresentation;
+ INVERSE
+	ReferencedBy : SET [0:?] OF IfcRelAssignsToProduct FOR RelatingProduct;
+END_ENTITY;
+
+ENTITY IfcRelAssignsToProduct
+ SUBTYPE OF (IfcRelAssigns);
+	RelatingProduct : IfcProductSelect;
+END_ENTITY;
+
+TYPE IfcProductSelect = SELECT
+	(IfcProduct
+	,IfcTypeProduct);
+END_TYPE;
+```
+
+
+```
+ENTITY IfcAnnotation
+ SUBTYPE OF (IfcProduct);
+ INVERSE
+	ContainedInStructure : SET [0:1] OF IfcRelContainedInSpatialStructure FOR RelatedElements;
+END_ENTITY;
+
+ENTITY IfcGrid
+ SUBTYPE OF (IfcProduct);
+	UAxes : LIST [1:?] OF UNIQUE IfcGridAxis;
+	VAxes : LIST [1:?] OF UNIQUE IfcGridAxis;
+	WAxes : OPTIONAL LIST [1:?] OF UNIQUE IfcGridAxis;
+	PredefinedType : OPTIONAL IfcGridTypeEnum;
+ INVERSE
+	ContainedInStructure : SET [0:1] OF IfcRelContainedInSpatialStructure FOR RelatedElements;
+END_ENTITY;
+
+ENTITY IfcElement
+ ABSTRACT SUPERTYPE OF (ONEOF
+    (IfcBuildingElement
+    ,IfcCivilElement
+    ,IfcDistributionElement
+    ,IfcElementAssembly
+    ,IfcElementComponent
+    ,IfcFeatureElement
+    ,IfcFurnishingElement
+    ,IfcGeographicElement
+    ,IfcTransportElement
+    ,IfcVirtualElement))
+ SUBTYPE OF (IfcProduct);
+	Tag : OPTIONAL IfcIdentifier;
+ INVERSE
+	FillsVoids : SET [0:1] OF IfcRelFillsElement FOR RelatedBuildingElement;
+	ConnectedTo : SET [0:?] OF IfcRelConnectsElements FOR RelatingElement;
+	IsInterferedByElements : SET [0:?] OF IfcRelInterferesElements FOR RelatedElement;
+	InterferesElements : SET [0:?] OF IfcRelInterferesElements FOR RelatingElement;
+	HasProjections : SET [0:?] OF IfcRelProjectsElement FOR RelatingElement;
+	ReferencedInStructures : SET [0:?] OF IfcRelReferencedInSpatialStructure FOR RelatedElements;
+	HasOpenings : SET [0:?] OF IfcRelVoidsElement FOR RelatingBuildingElement;
+	IsConnectionRealization : SET [0:?] OF IfcRelConnectsWithRealizingElements FOR RealizingElements;
+	ProvidesBoundaries : SET [0:?] OF IfcRelSpaceBoundary FOR RelatedBuildingElement;
+	ConnectedFrom : SET [0:?] OF IfcRelConnectsElements FOR RelatedElement;
+	ContainedInStructure : SET [0:1] OF IfcRelContainedInSpatialStructure FOR RelatedElements;
+	HasCoverings : SET [0:?] OF IfcRelCoversBldgElements FOR RelatingBuildingElement;
+END_ENTITY;
+
+ENTITY IfcRelContainedInSpatialStructure
+ SUBTYPE OF (IfcRelConnects);
+	RelatedElements : SET [1:?] OF IfcProduct;
+	RelatingStructure : IfcSpatialElement;
+END_ENTITY;
+```
 ## Limitations
 
 Version 0.2
