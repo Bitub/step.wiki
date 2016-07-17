@@ -61,8 +61,40 @@ These are transformed to the build-in Java primitives, except for LOGICAL and BI
 | `STRING `      | `String`              |
 | `BINARY`       | `type Binary wraps java.util.BitSet` |
 
+### Defined named types
 
-### Enumeration types
+Alias types simply rename an existing concept (i.e. REAL). These aliased types are resolved to their base type. This behaviour will be optional in future.
+
+```
+TYPE IfcAreaMeasure = REAL;
+END_TYPE;
+
+ENTITY IfcQuantityArea
+ AreaValue : IfcAreaMeasure;
+END_ENTITY;
+```
+becomes
+```java
+class IfcQuantityArea {
+  @P21 double areaValue
+}
+```
+
+### Aggregation data types
+
+First, there are four kinds of aggregation namely `ARRAY`, `LIST`, `SET` and `BAG`. Since all aggregations are mapped to lists in Ecore, only the properties of order and uniqueness control which insertion behaviour is implemented.
+
+| EXPRESS        | Xcore                 |
+|----------------|-----------------------|
+| `A = ARRAY[0:?]` | `A[*]`                  |
+| `A = LIST[0:?]`  | `A[*]`                  |
+| `A = SET[0:?]`   | `unordered unique A[*]` |
+| `A = BAG[0:?]`   | `unordered A[*]`        |
+
+Multiple cardinalities always map to an unbound upper range. Aggregation with 0 or 1 reference map to single reference types without aggregation.
+
+### Constructed data types
+#### ENUMERATION types
 
 Enumerations are mapped to enums in Xcore by numbering literals starting with 0.
 The first literal in the list is always the default one in EMF.
@@ -79,22 +111,9 @@ enum A {
 }
 ```
 
-### Aggregation types
+#### SELECT types
 
-First, there are four kinds of aggregation namely `ARRAY`, `LIST`, `SET` and `BAG`. Since all aggregations are mapped to lists in Ecore, only the properties of order and uniqueness control which insertion behaviour is implemented.
-
-| EXPRESS        | Xcore                 |
-|----------------|-----------------------|
-| `A = ARRAY[0:?]` | `A[*]`                  |
-| `A = LIST[0:?]`  | `A[*]`                  |
-| `A = SET[0:?]`   | `unordered unique A[*]` |
-| `A = BAG[0:?]`   | `unordered A[*]`        |
-
-Multiple cardinalities always map to an unbound upper range. Aggregation with 0 or 1 reference map to single reference types without aggregation.
-
-### Select alternative types
-
-There are two different kinds of alternative branching types called SELECT. First forms up up an alternative which is aggregated into a single reference which is further called a _referenced select type_. The other opportunity is denoted as _inverse relational select_ where a select acts as a branch of back references. As a result the relation becomes non-unique on the declaring side of inverse.
+There are two different kinds of alternative branching types called SELECT. First forms up an alternative which is aggregated into a single reference which is further called a _referenced select type_. The other opportunity is denoted as _inverse relational select_ where a select acts as a branch of back references. As a result the relation becomes non-unique on the declaring side of inverse.
 
 - __Referenced selects__ are mapped to special additional classes which are comprised of an attribute to identify the current type of value and a bundle of unique types.
 
@@ -135,25 +154,18 @@ class DoubleOrPersonSelect {
 
 - __Inverse relational selects__ are mapped to a inheritance driven class graph where additional classes serve as delegates between both inverse bundled entities. Since non-unique relations cannot be embedded into Xcore directly, this normalization behaviour is needed. The pattern is denoted as __relational delegation__ (see below).
 
-### Alias types (Defined named types)
-
-Alias types simply rename an existing concept (i.e. REAL). These aliased types are resolved to their base type. This behaviour will be optional in future.
+### Entity types
+An entity concept of EXPRESS is mapped to a class in Xcore. 
 
 ```
-TYPE IfcAreaMeasure = REAL;
-END_TYPE;
-
-ENTITY IfcQuantityArea
- AreaValue : IfcAreaMeasure;
+ENTITY Person;
 END_ENTITY;
 ```
 becomes
-```java
-class IfcQuantityArea {
-  @P21 double areaValue
+```
+class Person {
 }
 ```
-
 ## Specific transformation rules
 
 ### Aggregation type mapping
