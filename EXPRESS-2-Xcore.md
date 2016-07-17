@@ -292,38 +292,7 @@ class IfcBSplineSurfaceWithKnots extends IfcBSplineSurface {
   @P21 IfcKnotType knotSpec
 }
 ```
-
-
-```
-ENTITY IfcProduct
- ABSTRACT SUPERTYPE OF (ONEOF
-    (IfcAnnotation
-    ,IfcElement
-    ,IfcGrid
-    ,IfcPort
-    ,IfcProxy
-    ,IfcSpatialElement
-    ,IfcStructuralActivity
-    ,IfcStructuralItem))
- SUBTYPE OF (IfcObject);
-	ObjectPlacement : OPTIONAL IfcObjectPlacement;
-	Representation : OPTIONAL IfcProductRepresentation;
- INVERSE
-	ReferencedBy : SET [0:?] OF IfcRelAssignsToProduct FOR RelatingProduct;
-END_ENTITY;
-
-ENTITY IfcRelAssignsToProduct
- SUBTYPE OF (IfcRelAssigns);
-	RelatingProduct : IfcProductSelect;
-END_ENTITY;
-
-TYPE IfcProductSelect = SELECT
-	(IfcProduct
-	,IfcTypeProduct);
-END_TYPE;
-```
-
-
+---
 ```
 ENTITY IfcAnnotation
  SUBTYPE OF (IfcProduct);
@@ -341,40 +310,62 @@ ENTITY IfcGrid
 	ContainedInStructure : SET [0:1] OF IfcRelContainedInSpatialStructure FOR RelatedElements;
 END_ENTITY;
 
-ENTITY IfcElement
- ABSTRACT SUPERTYPE OF (ONEOF
-    (IfcBuildingElement
-    ,IfcCivilElement
-    ,IfcDistributionElement
-    ,IfcElementAssembly
-    ,IfcElementComponent
-    ,IfcFeatureElement
-    ,IfcFurnishingElement
-    ,IfcGeographicElement
-    ,IfcTransportElement
-    ,IfcVirtualElement))
- SUBTYPE OF (IfcProduct);
-	Tag : OPTIONAL IfcIdentifier;
- INVERSE
-	FillsVoids : SET [0:1] OF IfcRelFillsElement FOR RelatedBuildingElement;
-	ConnectedTo : SET [0:?] OF IfcRelConnectsElements FOR RelatingElement;
-	IsInterferedByElements : SET [0:?] OF IfcRelInterferesElements FOR RelatedElement;
-	InterferesElements : SET [0:?] OF IfcRelInterferesElements FOR RelatingElement;
-	HasProjections : SET [0:?] OF IfcRelProjectsElement FOR RelatingElement;
-	ReferencedInStructures : SET [0:?] OF IfcRelReferencedInSpatialStructure FOR RelatedElements;
-	HasOpenings : SET [0:?] OF IfcRelVoidsElement FOR RelatingBuildingElement;
-	IsConnectionRealization : SET [0:?] OF IfcRelConnectsWithRealizingElements FOR RealizingElements;
-	ProvidesBoundaries : SET [0:?] OF IfcRelSpaceBoundary FOR RelatedBuildingElement;
-	ConnectedFrom : SET [0:?] OF IfcRelConnectsElements FOR RelatedElement;
-	ContainedInStructure : SET [0:1] OF IfcRelContainedInSpatialStructure FOR RelatedElements;
-	HasCoverings : SET [0:?] OF IfcRelCoversBldgElements FOR RelatingBuildingElement;
-END_ENTITY;
-
 ENTITY IfcRelContainedInSpatialStructure
  SUBTYPE OF (IfcRelConnects);
 	RelatedElements : SET [1:?] OF IfcProduct;
 	RelatingStructure : IfcSpatialElement;
 END_ENTITY;
+```
+becomes
+```java
+
+@XpressModel(name="IfcAnnotation",kind="generated") 
+class IfcAnnotation extends IfcProduct {
+  @XpressModel(pattern="delegate") 
+  contains unordered unique DelegateIfcAnnotationIfcRelContainedInSpatialStructure[] containedInStructure opposite relatedElements
+  
+}
+
+@XpressModel(name="IfcGrid",kind="generated") 
+class IfcGrid extends IfcProduct {
+  @P21 refers IfcGridAxis[] uAxes opposite partOfU
+  @P21 refers IfcGridAxis[] vAxes opposite partOfV
+  @P21 refers IfcGridAxis[] wAxes opposite partOfW
+  @P21 IfcGridTypeEnum predefinedType
+  @XpressModel(pattern="delegate") 
+  contains unordered unique DelegateIfcGridIfcRelContainedInSpatialStructure[] containedInStructure opposite relatedElements
+  
+}
+
+@XpressModel(name="IfcRelContainedInSpatialStructure",kind="generated") 
+class IfcRelContainedInSpatialStructure extends IfcRelConnects {
+  @XpressModel(pattern="delegate") 
+  @P21 refers unordered unique DelegateIfcRelContainedInSpatialStructureIfcProduct[] relatedElements opposite ifcRelContainedInSpatialStructure
+  @P21 refers IfcSpatialElement relatingStructure opposite containsElements  
+}
+
+@XpressModel(kind="new", pattern="delegate")
+@GenModel(documentation="Delegation select of IfcProduct")
+interface DelegateIfcRelContainedInSpatialStructureIfcProduct {						
+	// Inverse super type
+	op IfcProduct getRelatedElements()
+	// Non-unique counter part, using concept QN as reference name
+	refers IfcRelContainedInSpatialStructure ifcRelContainedInSpatialStructure opposite relatedElements
+}
+
+@GenModel(documentation="Inverse delegation helper between IfcAnnotation and IfcRelContainedInSpatialStructure")
+@XpressModel(kind="new", pattern="delegate")
+class DelegateIfcAnnotationIfcRelContainedInSpatialStructure extends DelegateIfcRelContainedInSpatialStructureIfcProduct {
+	// Containment on declaring side of IfcAnnotation
+	container IfcAnnotation relatedElements opposite containedInStructure	
+}
+
+@GenModel(documentation="Inverse delegation helper between IfcGrid and IfcRelContainedInSpatialStructure")
+@XpressModel(kind="new", pattern="delegate")
+class DelegateIfcGridIfcRelContainedInSpatialStructure extends DelegateIfcRelContainedInSpatialStructureIfcProduct {
+	// Containment on declaring side of IfcGrid
+	container IfcGrid relatedElements opposite containedInStructure	
+}
 ```
 ## Limitations
 
